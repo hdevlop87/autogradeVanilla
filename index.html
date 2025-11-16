@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة نقط المراقبة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <base target="_blank">
+</head>
+
+<body class="bg-gray-100 p-3 font-sans ">
+
+  <div class="flex gap-3 w-full">
+    <!-- ========== RIGHT COLUMN: Students List ========== -->
+
+    <div class="bg-white rounded-lg shadow-md flex flex-col gap-3 p-4 w-full no-print h-screen overflow-y-auto">
+
+      <div class="flex justify-between items-center">
+
+        <div class="flex gap-2 items-center">
+          <img src="/list.png" alt="${student.name}" class="w-8 h-8 ">
+          <h2 class="text-xl font-bold ">
+            قائمة التلاميذ
+            <span id="studentCount" class="text-sm text-gray-500"></span>
+          </h2>
+
+        </div>
+
+        <button
+          class="bg-green-600 text-white px-6 h-8 cursor-pointer rounded-lg font-bold hover:bg-green-700 transition shadow-md"
+          id="printButton">
+          🖨️ طباعة
+        </button>
+      </div>
+
+      <div id="studentsList" class="space-y-2"></div>
+      <div id="noStudents" class="text-gray-500 text-center py-8">
+        لم يتم تحميل بيانات بعد
+      </div>
+    </div>
+
+    <!-- ========== MIDDLE COLUMN: Grade Table ========== -->
+
+    <div class="bg-white rounded-lg h-auto shadow-md p-6 max-w-5xl print-container">
+      <div class="print-container">
+        <!-- Header -->
+        <div class="relative flex items-center">
+          <div class="image flex w-20 h-20 bg-gray-300 flex-shrink-0">
+            <img src="src/assets/logo.png" alt="Logo" class="w-full h-full object-cover" />
+          </div>
+
+          <div class="absolute left-0 right-0 flex flex-col text-center">
+            <h1 class="text-2xl text-gray-800">بيان نقط المراقبة الأولى الدورة الأولى</h1>
+            <div class="text-lg text-gray-700">الموسم الدراسي 2025/2026</div>
+          </div>
+        </div>
+
+        <!-- Student Info -->
+        <div class="flex justify-between mt-3 mb-6">
+          <div class="flex items-center gap-3">
+            <label class="font-bold">إسم التلميذ (ة):</label>
+            <span id="displayStudentName" class="text-blue-800 font-bold text-lg">-</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="font-bold">القسم:</label>
+            <span id="displayStudentClass" class="text-blue-800 font-bold text-lg">-</span>
+          </div>
+        </div>
+
+        <!-- Grades Table -->
+        <table class="w-full border-collapse" style="table-layout: fixed;">
+          <colgroup>
+            <col style="width: 28%;">
+            <col style="width: 24%;">
+            <col style="width: 16%;">
+            <col style="width: 30%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="border border-gray-900 p-2 text-center align-middle bg-gray-100 font-bold text-sm">
+                الوحدة الدراسية</th>
+              <th class="border border-gray-900 p-2 text-center align-middle bg-gray-100 font-bold text-sm">
+                المكونات</th>
+              <th class="border border-gray-900 p-2 text-center align-middle bg-gray-100 font-bold text-sm">
+                النقطة</th>
+              <th class="border border-gray-900 p-2 text-center align-middle bg-gray-100 font-bold text-sm">
+                ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="gradesTableBody"></tbody>
+        </table>
+
+        <!-- Signature Section -->
+        <div class="flex justify-around mt-4 ">
+          <div class="font-semibold underline underline-offset-8">توقيع الوالي</div>
+          <div class="font-semibold underline underline-offset-8">توقيع الإدارة</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========== LEFT COLUMN: Upload & Files ========== -->
+
+    <div class="flex flex-col bg-white w-full h-screen p-4 rounded-lg shadow-md no-print relative overflow-y-auto">
+
+      <div class="absolute w-full top-0 right-0  text-center bg-blue-100 p-2 rounded-t-lg">
+
+        <div class="flex w-full justify-center">
+          <img src="/grades.png" alt="${student.name}" class="w-10 h-10 ">
+          <h1 class="text-2xl font-bold mb-2"> نظام إدارة نقط المراقبة</h1>
+        </div>
+        <p class="text-sm text-gray-600">قم بتحميل ملفات Excel لكل مادة وسيتم إنشاء جداول النقاط</p>
+      </div>
+
+      <div class="flex flex-col mt-20 gap-4">
+        <div>
+          <h2 class="text-xl font-bold "> رفع الملفات</h2>
+        </div>
+
+        <div id="uploadArea"
+          class="flex flex-col items-center gap-2 justify-center border-2 border-dashed border-red-300 rounded-lg p-8 text-center cursor-pointer hover:border-purple-500 hover:bg-gray-50 transition-colors">
+          <input type="file" id="fileInput" multiple accept=".xlsx,.xls" class="hidden">
+          <img src="/folder.png" alt="${student.name}" class="w-16 h-16 ">
+          <div class="flex flex-col">
+            <div class="text-lg font-medium text-gray-700 ">اضغط لاختيار ملفات المواد</div>
+            <div class="text-sm text-gray-500">يمكنك اختيار عدة ملفات Excel</div>
+          </div>
+        </div>
+        <button id="processExcelFiles"
+          class="w-full  bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition shadow-md">
+          🔄 معالجة الملفات
+        </button>
+      </div>
+
+      <div id="filesStatus" class="bg-white p-6 hidden">
+        <h2 class="text-xl font-bold mb-4">📋 الملفات المحملة</h2>
+        <div id="filesList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      </div>
+
+      <button id="templateGearBtn"
+        class="fixed bottom-6 left-6 z-50 text-white rounded-full shadow-lg hover:bg-gray-300 hover:scale-110 transition-all duration-300 no-print">
+        <img src="/gears.png" alt="${student.name}" class="w-10 h-10 ">
+      </button>
+
+      <!-- Hidden file input for template -->
+      <input type="file" id="templateInput" accept=".json" class="hidden">
+
+      <!-- Template Status Toast -->
+      <div id="templateToast"
+        class="fixed bottom-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg hidden no-print transition-opacity">
+        <div class="flex items-center gap-2">
+          <span id="templateToastMessage"></span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

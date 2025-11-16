@@ -1,0 +1,795 @@
+Here's a complete solution that allows users to create templates through a UI:
+
+```html
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد القوالب التعليمية</title>
+    <style>
+        body {
+            font-family: 'Tahoma', sans-serif;
+            direction: rtl;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            padding: 25px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .unit-section {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .component-item {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .component-item input {
+            flex: 1;
+            margin-left: 10px;
+        }
+        
+        .mapping-section {
+            margin-top: 30px;
+        }
+        
+        .mapping-row {
+            display: flex;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+        
+        .mapping-row input {
+            flex: 1;
+        }
+        
+        .variations-section {
+            margin-top: 30px;
+        }
+        
+        .variations-row {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f1f8ff;
+            border-radius: 8px;
+        }
+        
+        .variation-items {
+            margin-top: 10px;
+        }
+        
+        .variation-item {
+            display: flex;
+            margin-bottom: 8px;
+        }
+        
+        .variation-item input {
+            flex: 1;
+            margin-left: 10px;
+        }
+        
+        .template-preview {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            font-family: 'Courier New', monospace;
+            direction: ltr;
+            overflow-x: auto;
+        }
+        
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            margin-left: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab.active {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>مولد القوالب التعليمية</h1>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="template">قالب جديد</div>
+            <div class="tab" data-tab="manage">إدارة القوالب</div>
+        </div>
+        
+        <div id="template-tab" class="tab-content active">
+            <div class="form-group">
+                <label for="template-id">معرف القالب (ID):</label>
+                <input type="text" id="template-id" placeholder="مثال: default-primary">
+            </div>
+            
+            <div class="form-group">
+                <label for="template-name">اسم القالب:</label>
+                <input type="text" id="template-name" placeholder="مثال: القالب الابتدائي الافتراضي">
+            </div>
+            
+            <h2>وحدات القالب</h2>
+            <div id="units-container">
+                <!-- Units will be added here dynamically -->
+            </div>
+            
+            <button id="add-unit" class="btn-success">إضافة وحدة جديدة</button>
+            
+            <div class="variations-section">
+                <h2>التشكيلات البديلة</h2>
+                <div id="variations-container">
+                    <!-- Variations will be added here -->
+                </div>
+                <button id="add-variation" class="btn-success">إضافة تشكيل بديل</button>
+            </div>
+            
+            <div class="mapping-section">
+                <h2>ربط المواد بالوحدات</h2>
+                <div id="mappings-container">
+                    <!-- Mappings will be added here -->
+                </div>
+                <button id="add-mapping" class="btn-success">إضافة ربط جديد</button>
+            </div>
+            
+            <div class="actions">
+                <button id="generate-template" class="btn-success">إنشاء القالب</button>
+                <button id="reset-form" class="btn-danger">إعادة تعيين النموذج</button>
+            </div>
+            
+            <div class="template-preview" id="template-preview">
+                <!-- Preview will appear here -->
+            </div>
+        </div>
+        
+        <div id="manage-tab" class="tab-content">
+            <h2>القوالب الموجودة</h2>
+            <div id="templates-list">
+                <!-- Templates list will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global templates storage (in real app, this would be a database)
+        let templatesData = {
+            "defaultTemplateId": "default-primary",
+            "templates": [],
+            "classMappings": {}
+        };
+
+        // DOM Elements
+        const unitsContainer = document.getElementById('units-container');
+        const variationsContainer = document.getElementById('variations-container');
+        const mappingsContainer = document.getElementById('mappings-container');
+        const templatePreview = document.getElementById('template-preview');
+        const templatesList = document.getElementById('templates-list');
+
+        // Initialize with sample data
+        function initSampleData() {
+            templatesData = {
+                "defaultTemplateId": "default-primary",
+                "templates": [
+                    {
+                        "id": "default-primary",
+                        "name": "القالب الابتدائي الافتراضي",
+                        "structure": [
+                            {
+                                "unit": "وحدة اللغة العربية",
+                                "components": [
+                                    "التعبير الكتابي",
+                                    "القراءة",
+                                    "الإملاء",
+                                    "الخط",
+                                    "النقل",
+                                    "الاستماع والتحدث"
+                                ]
+                            }
+                        ],
+                        "componentVariations": {
+                            "المعلوميات و الروبوتيك": [
+                                "المعلوميات",
+                                "الروبوتيك",
+                                "المعلوميات و الروبوتيك"
+                            ]
+                        },
+                        "subjectMapping": {
+                            "اللغة العربية": "وحدة اللغة العربية"
+                        }
+                    }
+                ],
+                "classMappings": {
+                    "1APG": "default-primary"
+                }
+            };
+        }
+
+        // Add a new unit section
+        function addUnitSection(unitName = '', components = ['']) {
+            const unitId = Date.now();
+            const unitEl = document.createElement('div');
+            unitEl.className = 'unit-section';
+            unitEl.dataset.id = unitId;
+
+            let componentsHTML = '';
+            components.forEach(component => {
+                componentsHTML += `
+                    <div class="component-item">
+                        <input type="text" class="component-input" value="${component}" placeholder="اسم المكون">
+                        <button class="btn-danger remove-component">حذف</button>
+                    </div>
+                `;
+            });
+
+            unitEl.innerHTML = `
+                <div class="form-group">
+                    <label>اسم الوحدة:</label>
+                    <input type="text" class="unit-name" value="${unitName}" placeholder="مثال: وحدة اللغة العربية">
+                </div>
+                <div class="form-group">
+                    <label>مكونات الوحدة:</label>
+                    <div class="components-container">
+                        ${componentsHTML}
+                        <button class="add-component btn-success">إضافة مكون</button>
+                    </div>
+                </div>
+                <button class="btn-danger remove-unit">حذف الوحدة</button>
+            `;
+
+            unitsContainer.appendChild(unitEl);
+
+            // Add event listeners for the new unit
+            unitEl.querySelector('.add-component').addEventListener('click', function() {
+                addComponentToUnit(this.closest('.unit-section'));
+            });
+
+            unitEl.querySelector('.remove-unit').addEventListener('click', function() {
+                this.closest('.unit-section').remove();
+            });
+
+            const componentInputs = unitEl.querySelectorAll('.component-input');
+            componentInputs.forEach(input => {
+                input.addEventListener('input', generateTemplatePreview);
+            });
+
+            const removeButtons = unitEl.querySelectorAll('.remove-component');
+            removeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    this.closest('.component-item').remove();
+                    generateTemplatePreview();
+                });
+            });
+        }
+
+        // Add a component to a unit
+        function addComponentToUnit(unitElement) {
+            const componentContainer = unitElement.querySelector('.components-container');
+            const componentItem = document.createElement('div');
+            componentItem.className = 'component-item';
+            componentItem.innerHTML = `
+                <input type="text" class="component-input" placeholder="اسم المكون">
+                <button class="btn-danger remove-component">حذف</button>
+            `;
+            componentContainer.insertBefore(componentItem, componentContainer.lastElementChild);
+
+            // Add event listeners
+            const input = componentItem.querySelector('.component-input');
+            input.addEventListener('input', generateTemplatePreview);
+            
+            const removeButton = componentItem.querySelector('.remove-component');
+            removeButton.addEventListener('click', function() {
+                componentItem.remove();
+                generateTemplatePreview();
+            });
+            
+            input.focus();
+        }
+
+        // Add variation section
+        function addVariationSection(component = '', variations = ['']) {
+            const variationId = Date.now();
+            const variationEl = document.createElement('div');
+            variationEl.className = 'variations-row';
+            variationEl.dataset.id = variationId;
+
+            let variationsHTML = '';
+            variations.forEach(variation => {
+                variationsHTML += `
+                    <div class="variation-item">
+                        <input type="text" class="variation-value" value="${variation}" placeholder="الاسم البديل">
+                        <button class="btn-danger remove-variation">حذف</button>
+                    </div>
+                `;
+            });
+
+            variationEl.innerHTML = `
+                <div class="form-group">
+                    <label>اسم المكون:</label>
+                    <input type="text" class="variation-component" value="${component}" placeholder="مثال: المعلوميات و الروبوتيك">
+                </div>
+                <div class="form-group">
+                    <label>الأشكال البديلة:</label>
+                    <div class="variation-items">
+                        ${variationsHTML}
+                        <button class="add-variation-item btn-success">إضافة بديل</button>
+                    </div>
+                </div>
+                <button class="btn-danger remove-variation-group">حذف التشكيل</button>
+            `;
+
+            variationsContainer.appendChild(variationEl);
+
+            // Add event listeners
+            variationEl.querySelector('.add-variation-item').addEventListener('click', function() {
+                addVariationItem(this.closest('.variation-items'));
+            });
+
+            variationEl.querySelector('.remove-variation-group').addEventListener('click', function() {
+                this.closest('.variations-row').remove();
+                generateTemplatePreview();
+            });
+
+            const variationInputs = variationEl.querySelectorAll('.variation-value, .variation-component');
+            variationInputs.forEach(input => {
+                input.addEventListener('input', generateTemplatePreview);
+            });
+
+            const removeButtons = variationEl.querySelectorAll('.remove-variation');
+            removeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    this.closest('.variation-item').remove();
+                    generateTemplatePreview();
+                });
+            });
+        }
+
+        // Add a variation item
+        function addVariationItem(container) {
+            const variationItem = document.createElement('div');
+            variationItem.className = 'variation-item';
+            variationItem.innerHTML = `
+                <input type="text" class="variation-value" placeholder="الاسم البديل">
+                <button class="btn-danger remove-variation">حذف</button>
+            `;
+            container.insertBefore(variationItem, container.lastElementChild);
+
+            // Add event listeners
+            const input = variationItem.querySelector('.variation-value');
+            input.addEventListener('input', generateTemplatePreview);
+            
+            const removeButton = variationItem.querySelector('.remove-variation');
+            removeButton.addEventListener('click', function() {
+                variationItem.remove();
+                generateTemplatePreview();
+            });
+            
+            input.focus();
+        }
+
+        // Add mapping section
+        function addMappingSection(subject = '', unit = '') {
+            const mappingId = Date.now();
+            const mappingEl = document.createElement('div');
+            mappingEl.className = 'mapping-row';
+            mappingEl.dataset.id = mappingId;
+            mappingEl.innerHTML = `
+                <input type="text" class="subject-input" value="${subject}" placeholder="اسم المادة (مثال: اللغة العربية)">
+                <input type="text" class="unit-input" value="${unit}" placeholder="اسم الوحدة (مثال: وحدة اللغة العربية)">
+                <button class="btn-danger remove-mapping">حذف الربط</button>
+            `;
+            mappingsContainer.appendChild(mappingEl);
+
+            // Add event listeners
+            const inputs = mappingEl.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('input', generateTemplatePreview);
+            });
+
+            const removeButton = mappingEl.querySelector('.remove-mapping');
+            removeButton.addEventListener('click', function() {
+                mappingEl.remove();
+                generateTemplatePreview();
+            });
+        }
+
+        // Generate template from form data
+        function generateTemplate() {
+            const template = {
+                id: document.getElementById('template-id').value || `template-${Date.now()}`,
+                name: document.getElementById('template-name').value || 'قالب جديد',
+                structure: [],
+                componentVariations: {},
+                subjectMapping: {}
+            };
+
+            // Process units
+            const unitSections = document.querySelectorAll('.unit-section');
+            unitSections.forEach(section => {
+                const unitName = section.querySelector('.unit-name').value;
+                if (!unitName) return;
+
+                const components = [];
+                const componentInputs = section.querySelectorAll('.component-input');
+                componentInputs.forEach(input => {
+                    if (input.value.trim()) {
+                        components.push(input.value.trim());
+                    }
+                });
+
+                if (components.length > 0) {
+                    template.structure.push({
+                        unit: unitName,
+                        components: components
+                    });
+                }
+            });
+
+            // Process variations
+            const variationSections = document.querySelectorAll('.variations-row');
+            variationSections.forEach(section => {
+                const component = section.querySelector('.variation-component').value;
+                if (!component) return;
+
+                const variations = [];
+                const variationInputs = section.querySelectorAll('.variation-value');
+                variationInputs.forEach(input => {
+                    if (input.value.trim()) {
+                        variations.push(input.value.trim());
+                    }
+                });
+
+                if (variations.length > 0) {
+                    template.componentVariations[component] = variations;
+                }
+            });
+
+            // Process mappings
+            const mappingRows = document.querySelectorAll('.mapping-row');
+            mappingRows.forEach(row => {
+                const subject = row.querySelector('.subject-input').value;
+                const unit = row.querySelector('.unit-input').value;
+                if (subject && unit) {
+                    template.subjectMapping[subject] = unit;
+                }
+            });
+
+            return template;
+        }
+
+        // Generate template preview
+        function generateTemplatePreview() {
+            const template = generateTemplate();
+            templatePreview.textContent = JSON.stringify(template, null, 2);
+        }
+
+        // Save template
+        function saveTemplate() {
+            const template = generateTemplate();
+            if (!template.id) {
+                alert('الرجاء إدخال معرف للقالب');
+                return;
+            }
+
+            // Check if template already exists
+            const existingIndex = templatesData.templates.findIndex(t => t.id === template.id);
+            if (existingIndex >= 0) {
+                templatesData.templates[existingIndex] = template;
+            } else {
+                templatesData.templates.push(template);
+            }
+
+            // Set as default if it's the first template
+            if (templatesData.templates.length === 1) {
+                templatesData.defaultTemplateId = template.id;
+            }
+
+            alert('تم حفظ القالب بنجاح!');
+            refreshTemplatesList();
+        }
+
+        // Reset form
+        function resetForm() {
+            if (confirm('هل أنت متأكد من إعادة تعيين النموذج؟')) {
+                document.getElementById('template-id').value = '';
+                document.getElementById('template-name').value = '';
+                unitsContainer.innerHTML = '';
+                variationsContainer.innerHTML = '';
+                mappingsContainer.innerHTML = '';
+                templatePreview.textContent = 'سيتم عرض معاينة القالب هنا...';
+                
+                // Add an initial unit
+                addUnitSection();
+            }
+        }
+
+        // Refresh templates list
+        function refreshTemplatesList() {
+            templatesList.innerHTML = '';
+            
+            if (templatesData.templates.length === 0) {
+                templatesList.innerHTML = '<p>لا توجد قوالب محفوظة</p>';
+                return;
+            }
+
+            templatesData.templates.forEach(template => {
+                const templateEl = document.createElement('div');
+                templateEl.className = 'unit-section';
+                templateEl.innerHTML = `
+                    <h3>${template.name} (${template.id})</h3>
+                    <p>عدد الوحدات: ${template.structure.length}</p>
+                    <p>عدد التشكيلات البديلة: ${Object.keys(template.componentVariations).length}</p>
+                    <p>عدد الروابط: ${Object.keys(template.subjectMapping).length}</p>
+                    <button class="load-template btn-success" data-id="${template.id}">تحميل القالب</button>
+                    <button class="delete-template btn-danger" data-id="${template.id}">حذف القالب</button>
+                `;
+                templatesList.appendChild(templateEl);
+            });
+
+            // Add event listeners for load and delete buttons
+            document.querySelectorAll('.load-template').forEach(button => {
+                button.addEventListener('click', function() {
+                    const templateId = this.dataset.id;
+                    loadTemplate(templateId);
+                });
+            });
+
+            document.querySelectorAll('.delete-template').forEach(button => {
+                button.addEventListener('click', function() {
+                    const templateId = this.dataset.id;
+                    deleteTemplate(templateId);
+                });
+            });
+        }
+
+        // Load template into form
+        function loadTemplate(templateId) {
+            const template = templatesData.templates.find(t => t.id === templateId);
+            if (!template) return;
+
+            // Switch to template tab
+            document.querySelector('.tab[data-tab="template"]').click();
+
+            // Fill basic info
+            document.getElementById('template-id').value = template.id;
+            document.getElementById('template-name').value = template.name;
+
+            // Clear existing sections
+            unitsContainer.innerHTML = '';
+            variationsContainer.innerHTML = '';
+            mappingsContainer.innerHTML = '';
+
+            // Load units
+            template.structure.forEach(unit => {
+                addUnitSection(unit.unit, unit.components);
+            });
+
+            // Add an empty unit if none exists
+            if (template.structure.length === 0) {
+                addUnitSection();
+            }
+
+            // Load variations
+            Object.entries(template.componentVariations).forEach(([component, variations]) => {
+                addVariationSection(component, variations);
+            });
+
+            // Load mappings
+            Object.entries(template.subjectMapping).forEach(([subject, unit]) => {
+                addMappingSection(subject, unit);
+            });
+
+            generateTemplatePreview();
+        }
+
+        // Delete template
+        function deleteTemplate(templateId) {
+            if (confirm('هل أنت متأكد من حذف هذا القالب؟')) {
+                templatesData.templates = templatesData.templates.filter(t => t.id !== templateId);
+                refreshTemplatesList();
+                alert('تم حذف القالب بنجاح!');
+            }
+        }
+
+        // Initialize tabs
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs and content
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    const tabName = this.dataset.tab;
+                    document.getElementById(`${tabName}-tab`).classList.add('active');
+                    
+                    // Refresh templates list when switching to manage tab
+                    if (tabName === 'manage') {
+                        refreshTemplatesList();
+                    }
+                });
+            });
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initSampleData();
+            
+            // Add initial unit
+            addUnitSection();
+            
+            // Event listeners
+            document.getElementById('add-unit').addEventListener('click', function() {
+                addUnitSection();
+            });
+
+            document.getElementById('add-variation').addEventListener('click', function() {
+                addVariationSection();
+            });
+
+            document.getElementById('add-mapping').addEventListener('click', function() {
+                addMappingSection();
+            });
+
+            document.getElementById('generate-template').addEventListener('click', saveTemplate);
+            document.getElementById('reset-form').addEventListener('click', resetForm);
+
+            // Form inputs for real-time preview
+            document.getElementById('template-id').addEventListener('input', generateTemplatePreview);
+            document.getElementById('template-name').addEventListener('input', generateTemplatePreview);
+
+            // Initialize tabs
+            initTabs();
+
+            // Initial preview
+            generateTemplatePreview();
+        });
+    </script>
+</body>
+</html>
+```
+
+### Features:
+
+1. **Template Creation UI:**
+   - Add/remove units and their components
+   - Define component variations
+   - Create subject-to-unit mappings
+   - Real-time JSON preview
+
+2. **Template Management:**
+   - Save/load templates
+   - Delete templates
+   - View template details
+
+3. **User-Friendly Interface:**
+   - RTL Arabic layout
+   - Tabbed navigation
+   - Responsive design
+   - Intuitive controls
+
+4. **Technical Implementation:**
+   - Pure client-side HTML/CSS/JavaScript
+   - No external dependencies
+   - Real-time preview updates
+   - Data persistence in browser memory
+
+### How to Use:
+
+1. **Create a Template:**
+   - Fill in template ID and name
+   - Add units with components
+   - Define variations and mappings
+   - Click "إنشاء القالب" to save
+
+2. **Manage Templates:**
+   - Switch to "إدارة القوالب" tab
+   - Load existing templates for editing
+   - Delete unwanted templates
+
+3. **Preview:**
+   - See real-time JSON output
+   - Validate template structure before saving
+
+The interface is completely self-contained and will run in any modern browser. The template data is stored in browser memory, so refreshing the page will reset to sample data.
